@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>趣味16型人格测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #f0f9ff, #e0f7fa);
+            min-height: 100vh;
+            padding: 20px 15px;
+            color: #333;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        /* 头部标题 */
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .header h1 {
+            color: #2a9d8f;
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+        /* 进度条 */
+        .progress-wrap {
+            background: #e2e8f0;
+            border-radius: 20px;
+            height: 10px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #4cc9f0, #4361ee);
+            transition: width 0.4s ease;
+        }
+        /* 答题卡片 */
+        .question-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 25px 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        .question-card.active {
+            display: block;
+        }
+        .q-index {
+            font-size: 13px;
+            color: #94a3b8;
+            margin-bottom: 12px;
+        }
+        .q-title {
+            font-size: 17px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+        .option-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .option-btn {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            background: #fff;
+            text-align: left;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .option-btn:hover {
+            border-color: #4cc9f0;
+            background: #f0fbff;
+            transform: translateY(-2px);
+        }
+        /* 结果页面 */
+        .result-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 30px 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            display: none;
+            animation: fadeIn 0.6s ease;
+            text-align: center;
+        }
+        .result-card.active {
+            display: block;
+        }
+        .type-code {
+            font-size: 36px;
+            font-weight: bold;
+            color: #e76f51;
+            margin-bottom: 10px;
+        }
+        .type-tag {
+            display: inline-block;
+            background: #fef3c7;
+            color: #d97706;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 15px;
+            margin-bottom: 20px;
+        }
+        .type-desc {
+            font-size: 15px;
+            line-height: 1.7;
+            color: #444;
+            margin-bottom: 20px;
+        }
+        .scene-tip {
+            background: #f0fdf4;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            text-align: left;
+        }
+        .scene-tip h4 {
+            color: #059669;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .scene-tip p {
+            font-size: 14px;
+            color: #333;
+            line-height: 1.6;
+        }
+        /* 维度统计 */
+        .dim-wrap {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        .dim-item {
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+        .dim-name {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+        .dim-value {
+            font-weight: bold;
+            color: #2a9d8f;
+        }
+        /* 功能按钮 */
+        .btn-group {
+            display: flex;
+            gap: 12px;
+        }
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-copy {
+            background: #4361ee;
+            color: #fff;
+        }
+        .btn-reset {
+            background: #94a3b8;
+            color: #fff;
+        }
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        /* 动画 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* 提示弹窗 */
+        .toast {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.7);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: none;
+            z-index: 999;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>趣味16型人格小测试</h1>
+            <p>一共30道小题，凭第一直觉选择，看看你是什么有趣人格~</p>
+        </div>
+
+        <!-- 进度条 -->
+        <div class="progress-wrap">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <!-- 答题区域 -->
+        <div id="questionBox"></div>
+
+        <!-- 结果区域 -->
+        <div class="result-card" id="resultBox">
+            <div class="type-code" id="typeCode"></div>
+            <div class="type-tag" id="typeTag"></div>
+            <p class="type-desc" id="typeDesc"></p>
+
+            <div class="dim-wrap">
+                <div class="dim-item">
+                    <div class="dim-name">社交倾向</div>
+                    <div class="dim-value" id="dimSocial"></div>
+                </div>
+                <div class="dim-item">
+                    <div class="dim-name">做事风格</div>
+                    <div class="dim-value" id="dimWork"></div>
+                </div>
+                <div class="dim-item">
+                    <div class="dim-name">情绪模式</div>
+                    <div class="dim-value" id="dimEmo"></div>
+                </div>
+                <div class="dim-item">
+                    <div class="dim-name">生活态度</div>
+                    <div class="dim-value" id="dimLife"></div>
+                </div>
+            </div>
+
+            <div class="scene-tip">
+                <h4>✨ 适配场景建议</h4>
+                <p id="sceneTip"></p>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-copy" id="copyBtn">复制结果分享</button>
+                <button class="btn btn-reset" id="resetBtn">重新测试</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示弹窗 -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // 全局配置
+        const totalQ = 30;
+        let currentQ = 0;
+        let answerList = [];
+
+        // 四大维度计分：E/I | S/N | T/F | J/P
+        // E外向 I内向 | S务实 N脑洞 | T理性 F感性 | J规划 P随性
+        let score = { E:0, I:0, S:0, N:0, T:0, F:0, J:0, P:0 };
+
+        // 30道测试题目（每题2选项，分别对应两个维度倾向）
+        const questions = [
+            { q: "周末休息，你更想？", a1:"约朋友出门嗨(E)", a2:"宅家独处追剧(I)", d1:"E", d2:"I" },
+            { q: "遇到新鲜事物，你第一反应？", a1:"先动手试试(S)", a2:"先脑补各种可能性(N)", d1:"S", d2:"N" },
+            { q: "朋友找你吐槽烦心事，你会？", a1:"帮他分析道理(T)", a2:"先共情安慰对方(F)", d1:"T", d2:"F" },
+            { q: "出门游玩，你习惯？", a1:"提前做好详细攻略(J)", a2:"走到哪玩到哪随性走(P)", d1:"J", d2:"P" },
+            { q: "人群中你通常是？", a1:"主动搭话活跃气氛(E)", a2:"默默旁听偶尔发言(I)", d1:"E", d2:"I" },
+            { q: "做选择时，你更相信？", a1:"过往经验和现实(S)", a2:"直觉和灵感想法(N)", d1:"S", d2:"N" },
+            { q: "吵架后你更在意？", a1:"道理谁对谁错(T)", a2:"彼此心情有没有受伤(F)", d1:"T", d2:"F" },
+            { q: "每日生活状态？", a1:"作息规律按计划走(J)", a2:"随心所欲想到啥做啥(P)", d1:"J", d2:"P" },
+            { q: "心情不好时，你会？", a1:"找人倾诉释放情绪(E)", a2:"独自消化慢慢自愈(I)", d1:"E", d2:"I" },
+            { q: "看待一件事，你更喜欢？", a1:"关注实际结果(S)", a2:"联想背后故事(N)", d1:"S", d2:"N" },
+            { q: "团队合作有矛盾，你会？", a1:"就事论事解决问题(T)", a2:"优先照顾大家情绪(F)", d1:"T", d2:"F" },
+            { q: "收快递/杂物，你会？", a1:"立刻整理归位(J)", a2:"先放着有空再收拾(P)", d1:"J", d2:"P" },
+            { q: "聚会结束后你的感受？", a1:"意犹未尽还想玩(E)", a2:"浑身疲惫想赶紧回家(I)", d1:"E", d2:"I" },
+            { q: "学新技能，你偏好？", a1:"实用能落地的内容(S)", a2:"有趣脑洞大的内容(N)", d1:"S", d2:"N" },
+            { q: "别人求助你，第一想法？", a1:"判断能不能帮、合不合理(T)", a2:"不忍心拒绝主动帮忙(F)", d1:"T", d2:"F" },
+            { q: "临时改计划，你会？", a1:"觉得麻烦不太适应(J)", a2:"觉得新鲜无所谓(P)", d1:"J", d2:"P" },
+            { q: "自我介绍时你？", a1:"侃侃而谈不怕生人(E)", a2:"简单几句略显拘谨(I)", d1:"E", d2:"I" },
+            { q: "看电影你更关注？", a1:"剧情逻辑和细节(S)", a2:"人物情绪和想象空间(N)", d1:"S", d2:"N" },
+            { q: "评价一个人，你优先？", a1:"能力和做事态度(T)", a2:"人品和相处感受(F)", d1:"T", d2:"F" },
+            { q: "假期安排，你倾向？", a1:"列好清单逐项完成(J)", a2:"躺平随缘随机安排(P)", d1:"J", d2:"P" },
+            { q: "线上聊天你是？", a1:"话多爱分享表情包(E)", a2:"简短回复不爱闲聊(I)", d1:"E", d2:"I" },
+            { q: "做梦时你经常？", a1:"贴近现实日常场景(S)", a2:"天马行空奇幻剧情(N)", d1:"S", d2:"N" },
+            { q: "被误会时你会？", a1:"冷静讲道理澄清(T)", a2:"委屈难过情绪上头(F)", d1:"T", d2:"F" },
+            { q: "桌面/手机相册？", a1:"分类整齐一目了然(J)", a2:"杂乱堆放随性自在(P)", d1:"J", d2:"P" },
+            { q: "认识新朋友，你？", a1:"主动破冰拉近距离(E)", a2:"等待对方先开口(I)", d1:"E", d2:"I" },
+            { q: "畅想未来，你偏向？", a1:"脚踏实地规划现实(S)", a2:"放飞幻想畅想美好(N)", d1:"S", d2:"N" },
+            { q: "做决定瞬间，靠？", a1:"理智分析利弊(T)", a2:"内心直觉感受(F)", d1:"T", d2:"F" },
+            { q: "赶时间时你状态？", a1:"提前准备从容应对(J)", a2:"临时手忙脚乱赶工(P)", d1:"J", d2:"P" },
+            { q: "压力大时选择？", a1:"出门社交散心(E)", a2:"独处放空自愈(I)", d1:"E", d2:"I" },
+            { q: "玩游戏你更喜欢？", a1:"规则明确玩法写实(S)", a2:"剧情魔幻脑洞大开(N)", d1:"S", d2:"N" }
+        ];
+
+        // 16种人格结果配置：编码、标签、解读、场景建议
+        const typeResult = {
+            "ESTJ":{tag:"职场硬核卷王",desc:"执行力拉满的实干派，做事靠谱讲规则，天生管理者。",scene:"适合办公职场、团队管理、行政运营等严谨场景"},
+            "ESTP":{tag:"人间机灵玩家",desc:"头脑灵活反应快，擅长随机应变，走到哪都很受欢迎。",scene:"适合社交活动、销售、线下活动、即兴互动场景"},
+            "ESFJ":{tag:"暖心社交小太阳",desc:"共情力超强，照顾所有人情绪，朋友圈的粘合剂。",scene:"适合服务行业、社群运营、亲友聚会、公益活动"},
+            "ESFP":{tag:"快乐活宝开心果",desc:"热爱热闹享受当下，走到哪里就把快乐带到哪里。",scene:"适合娱乐、表演、探店、线下玩乐、短视频出镜"},
+            "ISTJ":{tag:"稳重靠谱老干部",desc:"细心严谨守规矩，踏实靠谱，是身边人最信任的伙伴。",scene:"适合档案、财务、技术、后勤、严谨类工作"},
+            "ISTP":{tag:"低调高冷技术宅",desc:"话少动手能力强，擅长解决实际难题，内心独立自由。",scene:"适合技术、手工、维修、创作、独处办公"},
+            "ISFJ":{tag:"温柔贴心老好人",desc:"细腻温柔默默付出，擅长照顾他人，心思柔软又体贴。",scene:"适合护理、文职、陪伴类工作、居家生活"},
+            "ISFP":{tag:"佛系文艺治愈家",desc:"偏爱安静与美好，审美在线，活得温柔又随性。",scene:"适合美术、音乐、手工、居家、慢节奏生活"},
+            "ENTJ":{tag:"霸气野心领导者",desc:"思路清晰目标感极强，敢想敢做，天生领头人。",scene:"适合创业、管理、策划、项目统筹、演讲分享"},
+            "ENTP":{tag:"脑洞辩论达人",desc:"脑洞清奇爱抬杠，思维跳脱，永远有新奇想法。",scene:"适合创意、策划、辩论、自媒体、脑洞创作"},
+            "ENFJ":{tag:"治愈人生导师",desc:"善于开导他人，三观正气场温暖，自带影响力。",scene:"适合教育、心理咨询、培训、社群引导"},
+            "ENFP":{tag:"浪漫追梦幻想家",desc:"热情活泼爱幻想，对世界充满好奇，永远童心未泯。",scene:"适合创意设计、文案、旅行、自媒体、文艺创作"},
+            "INTJ":{tag:"高冷智慧军师",desc:"独立冷静远见十足，擅长布局思考，内心世界丰富。",scene:"适合科研、战略、设计、深度思考类工作"},
+            "INTP":{tag:"佛系脑洞思想家",desc:"沉迷思考热爱钻研，随性散漫，脑洞大到无边。",scene:"适合理论研究、编程、知识创作、独处思考"},
+            "INFJ":{tag:"敏感通透预言家",desc:"内心细腻洞察力强，看得透人心，温柔又疏离。",scene:"适合写作、心理、艺术、深度内容创作"},
+            "INFP":{tag:"纯粹理想浪漫者",desc:"内心柔软坚守理想，热爱美好，自带文艺气息。",scene:"适合文学、绘画、音乐、自由职业、慢生活"}
+        };
+
+        // 初始化页面
+        function init() {
+            renderQuestion();
+            bindEvent();
+        }
+
+        // 渲染当前题目
+        function renderQuestion() {
+            const box = document.getElementById("questionBox");
+            if(currentQ >= totalQ) {
+                calcResult();
+                return;
+            }
+            const q = questions[currentQ];
+            const progress = (currentQ / totalQ) * 100;
+            document.getElementById("progressBar").style.width = progress + "%";
+
+            let html = `
+                <div class="question-card active">
+                    <div class="q-index">第 ${currentQ+1} / ${totalQ} 题</div>
+                    <div class="q-title">${q.q}</div>
+                    <div class="option-list">
+                        <button class="option-btn" data-d="${q.d1}">${q.a1}</button>
+                        <button class="option-btn" data-d="${q.d2}">${q.a2}</button>
+                    </div>
+                </div>
+            `;
+            box.innerHTML = html;
+        }
+
+        // 绑定点击事件
+        function bindEvent() {
+            // 选项点击
+            document.addEventListener("click", function(e){
+                if(e.target.classList.contains("option-btn")) {
+                    const dir = e.target.dataset.d;
+                    score[dir]++;
+                    answerList.push(dir);
+                    currentQ++;
+                    renderQuestion();
+                }
+            });
+
+            // 重新测试
+            document.getElementById("resetBtn").addEventListener("click", resetTest);
+
+            // 复制结果
+            document.getElementById("copyBtn").addEventListener("click", copyResult);
+        }
+
+        // 计算最终人格类型
+        function calcResult() {
+            // 计算四大维度倾向
+            let e_i = score.E > score.I ? "E" : "I";
+            let s_n = score.S > score.N ? "S" : "N";
+            let t_f = score.T > score.F ? "T" : "F";
+            let j_p = score.J > score.P ? "J" : "P";
+            const finalType = e_i + s_n + t_f + j_p;
+            const res = typeResult[finalType];
+
+            // 维度文字翻译
+            let social = e_i === "E" ? "社牛·外向开朗" : "社恐·内向慢热";
+            let work = s_n === "S" ? "务实·脚踏实地" : "脑洞·幻想派";
+            let emo = t_f === "T" ? "理性·冷静理智" : "感性·情绪细腻";
+            let life = j_p === "J" ? "内卷·规划达人" : "摆烂·随性自由";
+
+            // 填充结果
+            document.getElementById("typeCode").innerText = finalType;
+            document.getElementById("typeTag").innerText = res.tag;
+            document.getElementById("typeDesc").innerText = res.desc;
+            document.getElementById("sceneTip").innerText = res.scene;
+            document.getElementById("dimSocial").innerText = social;
+            document.getElementById("dimWork").innerText = work;
+            document.getElementById("dimEmo").innerText = emo;
+            document.getElementById("dimLife").innerText = life;
+
+            // 切换显示结果页
+            document.querySelector(".question-card")?.classList.remove("active");
+            document.getElementById("resultBox").classList.add("active");
+            document.getElementById("progressBar").style.width = "100%";
+        }
+
+        // 复制结果
+        function copyResult() {
+            const type = document.getElementById("typeCode").innerText;
+            const tag = document.getElementById("typeTag").innerText;
+            const desc = document.getElementById("typeDesc").innerText;
+            const text = `我的趣味16型人格测试结果：\n人格编码：${type}\n专属标签：${tag}\n性格解读：${desc}\n快来一起测测吧！`;
+            
+            navigator.clipboard.writeText(text).then(()=>{
+                showToast("结果复制成功，快去分享吧~");
+            }).catch(()=>{
+                // 兼容低版本浏览器
+                const textarea = document.createElement("textarea");
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand("copy");
+                document.body.removeChild(textarea);
+                showToast("结果复制成功");
+            });
+        }
+
+        // 重置测试
+        function resetTest() {
+            currentQ = 0;
+            answerList = [];
+            score = { E:0, I:0, S:0, N:0, T:0, F:0, J:0, P:0 };
+            document.getElementById("resultBox").classList.remove("active");
+            document.getElementById("progressBar").style.width = "0%";
+            renderQuestion();
+        }
+
+        // 提示弹窗
+        function showToast(txt) {
+            const toast = document.getElementById("toast");
+            toast.innerText = txt;
+            toast.style.display = "block";
+            setTimeout(()=>{
+                toast.style.display = "none";
+            }, 2000);
+        }
+
+        // 启动
+        window.onload = init;
+    </script>
+</body>
+</html>
